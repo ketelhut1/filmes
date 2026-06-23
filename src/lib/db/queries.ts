@@ -28,12 +28,14 @@ interface DbTitle {
   title_providers?: { provider_id: number; providers: { id: number; name: string; color: string } }[];
 }
 
+import { resolvePosterUrl } from "@/data/posters";
+
 function mapItem(row: DbTitle): MediaItem {
   return {
     id: row.id,
     title: row.title,
     overview: row.overview ?? "",
-    posterPath: row.poster_url,
+    posterPath: resolvePosterUrl(row.id, row.poster_url),
     backdropPath: row.backdrop_url,
     voteAverage: row.vote_average ?? 0,
     releaseDate: row.release_date ?? "",

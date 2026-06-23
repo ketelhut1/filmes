@@ -13,8 +13,8 @@ export const DEFAULT_REGION = "BR";
 
 export function posterUrl(path: string | null, size: "w342" | "w500" | "original" = "w500") {
   if (!path) return null;
-  if (path.startsWith("http")) return path;
-  return path;
+  if (path.startsWith("http")) return path.replace("/w342/", `/${size}/`).replace("/w500/", `/${size}/`);
+  return `https://image.tmdb.org/t/p/${size}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 export function backdropUrl(path: string | null) {

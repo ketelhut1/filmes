@@ -12,6 +12,7 @@
     "cap:open": "npx cap open android",
     "apk": "npm run build && npm run cap:sync && npm run cap:open",
     "deploy": "node scripts/deploy-vercel.mjs",
+    "generate:posters": "node scripts/generate-posters.mjs",
     "lint": "eslint"
   },
   "dependencies": {
