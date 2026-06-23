@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Dices, Film, Tv, RefreshCw } from "lucide-react";
 import { getRandomSuggestion } from "@/lib/media";
 import type { MediaItem, MediaType } from "@/lib/types";
-import { posterUrl } from "@/lib/providers";
 import { useApp } from "@/contexts/AppContext";
 import { GenreFilter } from "./GenreFilter";
+import { PosterImage } from "./PosterImage";
 
 interface SurpriseMeProps {
   fullPage?: boolean;
@@ -127,15 +126,9 @@ export function SurpriseMe({ fullPage }: SurpriseMeProps) {
               href={href}
               className="flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-black/30 p-4 active:scale-[0.98]"
             >
-              {posterUrl(suggestion.posterPath, "w342") ? (
-                <div className="relative h-28 w-20 shrink-0 overflow-hidden rounded-xl">
-                  <Image src={posterUrl(suggestion.posterPath, "w342")!} alt={suggestion.title} fill className="object-cover" />
-                </div>
-              ) : (
-                <div className="flex h-28 w-20 shrink-0 items-center justify-center rounded-xl bg-violet-600/30 text-lg font-bold text-white">
-                  {suggestion.title.slice(0, 2)}
-                </div>
-              )}
+              <div className="relative h-28 w-20 shrink-0 overflow-hidden rounded-xl">
+                <PosterImage item={suggestion} className="object-cover" />
+              </div>
               <div className="space-y-1">
                 <p className="text-xs uppercase tracking-wider text-violet-400">Sua sugestão</p>
                 <h3 className="font-bold text-white">{suggestion.title}</h3>

@@ -1,9 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Star, CheckCircle2 } from "lucide-react";
 import type { MediaItem } from "@/lib/types";
-import { posterUrl } from "@/lib/providers";
-import { PosterPlaceholder } from "./PosterPlaceholder";
+import { PosterImage } from "./PosterImage";
 
 interface MediaCardProps {
   item: MediaItem;
@@ -12,7 +10,6 @@ interface MediaCardProps {
 
 export function MediaCard({ item, watched }: MediaCardProps) {
   const href = `/titulo/?id=${item.id}&tipo=${item.mediaType}`;
-  const image = posterUrl(item.posterPath);
   const year = item.releaseDate ? item.releaseDate.slice(0, 4) : "";
 
   return (
@@ -21,17 +18,7 @@ export function MediaCard({ item, watched }: MediaCardProps) {
       className="group relative flex flex-col overflow-hidden rounded-xl border border-white/5 bg-zinc-900/50 transition active:scale-[0.97] active:bg-zinc-900"
     >
       <div className="relative aspect-[2/3] overflow-hidden bg-zinc-800">
-        {image ? (
-          <Image
-            src={image}
-            alt={item.title}
-            fill
-            className="object-cover transition duration-300 group-hover:scale-105"
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-          />
-        ) : (
-          <PosterPlaceholder item={item} className="h-full w-full" />
-        )}
+        <PosterImage item={item} className="object-cover transition duration-300 group-hover:scale-105" />
         {watched && (
           <div className="absolute right-2 top-2 rounded-full bg-emerald-500/90 p-1">
             <CheckCircle2 className="h-4 w-4 text-white" />
