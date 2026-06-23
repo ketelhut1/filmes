@@ -1,4 +1,4 @@
--- StreamPick Database Schema
+-- Tião Filmes — Database Schema
 -- Execute no SQL Editor do Supabase: https://supabase.com/dashboard
 
 CREATE TABLE IF NOT EXISTS providers (

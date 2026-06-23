@@ -1,4 +1,4 @@
-# StreamPick
+# Tião Filmes
 
 App para descobrir filmes e séries nos streamings. **Banco de dados na nuvem**, acessível de **qualquer rede com internet**.
 
@@ -69,7 +69,7 @@ Ou manualmente em [vercel.com](https://vercel.com):
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `WATCHMODE_API_KEY`
    - `CRON_SECRET`
-4. Deploy → você recebe uma URL tipo `https://streampick.vercel.app`
+4. Deploy → você recebe uma URL tipo `https://filmes-hazel.vercel.app`
 
 Essa URL funciona **em qualquer lugar com internet**. Compartilhe no celular ou escaneie o QR em **Instalar**.
 

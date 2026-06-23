@@ -10,8 +10,8 @@ export function Header() {
             <Clapperboard className="h-5 w-5 text-white" />
           </div>
           <div>
-            <span className="text-base font-bold tracking-tight text-white">StreamPick</span>
-            <p className="text-[10px] uppercase tracking-widest text-zinc-500">O que assistir?</p>
+            <span className="text-base font-bold tracking-tight text-white">Tião Filmes</span>
+            <p className="text-[10px] uppercase tracking-widest text-zinc-500">Seu guia de filmes</p>
           </div>
         </Link>
         <Link

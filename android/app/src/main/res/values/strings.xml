@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">StreamPick</string>
-    <string name="title_activity_main">StreamPick</string>
+    <string name="app_name">Tião Filmes</string>
+    <string name="title_activity_main">Tião Filmes</string>
     <string name="package_name">com.streampick.app</string>
     <string name="custom_url_scheme">com.streampick.app</string>
 </resources>

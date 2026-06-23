@@ -1,4 +1,4 @@
-const CACHE = "streampick-v2";
+const CACHE = "tiao-filmes-v1";
 const ASSETS = ["/", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

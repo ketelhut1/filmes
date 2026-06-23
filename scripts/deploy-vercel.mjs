@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Publica o StreamPick na Vercel.
+ * Publica o Tião Filmes na Vercel.
  * Requisitos: conta em vercel.com e `npx vercel login` feito uma vez.
  *
  * Uso: npm run deploy
@@ -35,7 +35,7 @@ const keys = [
   "CRON_SECRET",
 ];
 
-console.log("Publicando StreamPick na Vercel...\n");
+console.log("Publicando Tião Filmes na Vercel...\n");
 
 const args = ["vercel", "--prod", "--yes"];
 const result = spawnSync("npx", args, {

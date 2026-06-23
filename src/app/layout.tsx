@@ -16,13 +16,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "StreamPick — Descubra o que assistir",
-  description: "Filmes e séries nos seus streamings. Banco de dados na nuvem, acessível de qualquer lugar.",
+  title: "Tião Filmes — Descubra o que assistir",
+  description: "Filmes e séries nos seus streamings. Acessível de qualquer lugar.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "StreamPick",
+    title: "Tião Filmes",
   },
   icons: {
     icon: [
