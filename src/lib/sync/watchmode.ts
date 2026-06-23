@@ -81,7 +81,7 @@ export async function syncCatalog(): Promise<{
 
   let added = 0;
   let updated = 0;
-  const maxPages = Number(process.env.SYNC_MAX_PAGES ?? "3");
+  const maxPages = Number(process.env.SYNC_MAX_PAGES ?? "10");
 
   for (const [sourceId, providerId] of Object.entries(sourceToProvider)) {
     for (let page = 1; page <= maxPages; page++) {

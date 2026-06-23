@@ -11,6 +11,26 @@ export interface DiscoverOptions {
   favoriteGenres?: string[];
   likedTitleIds?: number[];
   mood?: string;
+  /** Modo surpresa: pool maior, sem ordenar por gosto */
+  surprise?: boolean;
+}
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function dedupeById(items: MediaItem[]): MediaItem[] {
+  const seen = new Set<number>();
+  return items.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
 }
 
 interface DbTitle {
@@ -77,7 +97,7 @@ function filterAndSortFallback(
     options.likedTitleIds ?? [],
     FALLBACK_CATALOG.titles.map((t) => ({ id: t.id, genres: t.genres }))
   );
-  return FALLBACK_CATALOG.titles
+  const mapped = FALLBACK_CATALOG.titles
     .filter(
       (t) =>
         t.media_type === mediaType &&
@@ -87,9 +107,13 @@ function filterAndSortFallback(
     .map((t) => ({
       row: t,
       score: scoreByTaste(t.genres, options.favoriteGenres ?? [], moodGenres, t.vote_average, likedGenres),
-    }))
-    .sort((a, b) => b.score - a.score)
-    .map((x) => x.row);
+    }));
+
+  if (options.surprise) {
+    return shuffleArray(mapped.map((x) => x.row));
+  }
+
+  return mapped.sort((a, b) => b.score - a.score).map((x) => x.row);
 }
 
 function fallbackDiscover(
@@ -149,11 +173,15 @@ export async function discoverTitles(
     if (options.genres?.length) {
       rows = rows.filter((r) => matchesGenres(r.genres ?? [], options.genres));
     }
-    rows.sort(
-      (a, b) =>
-        scoreByTaste(b.genres ?? [], options.favoriteGenres ?? [], moodGenres, b.vote_average, likedGenres) -
-        scoreByTaste(a.genres ?? [], options.favoriteGenres ?? [], moodGenres, a.vote_average, likedGenres)
-    );
+    if (!options.surprise) {
+      rows.sort(
+        (a, b) =>
+          scoreByTaste(b.genres ?? [], options.favoriteGenres ?? [], moodGenres, b.vote_average, likedGenres) -
+          scoreByTaste(a.genres ?? [], options.favoriteGenres ?? [], moodGenres, a.vote_average, likedGenres)
+      );
+    } else {
+      rows = shuffleArray(rows);
+    }
 
     const totalPages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
     const start = (page - 1) * PER_PAGE;
@@ -177,7 +205,31 @@ export async function getAllMatchingTitles(
     const { items } = await discoverTitles(mediaType, providerIds, p, options);
     all.push(...items);
   }
-  return all;
+  return dedupeById(all);
+}
+
+export async function getRandomTitle(
+  mediaType: MediaType,
+  providerIds: number[],
+  excludeIds: number[],
+  options: DiscoverOptions = {}
+): Promise<MediaItem | null> {
+  const poolOptions: DiscoverOptions = { ...options, surprise: true };
+  const all = await getAllMatchingTitles(mediaType, providerIds, poolOptions);
+  const exclude = new Set(excludeIds);
+
+  let available = all.filter((i) => !exclude.has(i.id));
+
+  if (!available.length && all.length > 1) {
+    const last = excludeIds[0];
+    available = all.filter((i) => i.id !== last);
+  }
+  if (!available.length && all.length) {
+    available = all;
+  }
+  if (!available.length) return null;
+
+  return shuffleArray(available)[0];
 }
 
 export async function searchTitles(query: string): Promise<MediaItem[]> {
@@ -260,14 +312,3 @@ export async function getTitleById(id: number, mediaType: MediaType): Promise<Me
   }
 }
 
-export async function getRandomTitle(
-  mediaType: MediaType,
-  providerIds: number[],
-  excludeIds: number[],
-  options: DiscoverOptions = {}
-): Promise<MediaItem | null> {
-  const all = await getAllMatchingTitles(mediaType, providerIds, options);
-  const available = all.filter((i) => !excludeIds.includes(i.id));
-  if (!available.length) return null;
-  return available[Math.floor(Math.random() * available.length)];
-}

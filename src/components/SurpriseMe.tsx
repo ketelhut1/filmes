@@ -8,6 +8,7 @@ import type { MediaItem, MediaType } from "@/lib/types";
 import { useApp } from "@/contexts/AppContext";
 import { GenreFilter } from "./GenreFilter";
 import { PosterImage } from "./PosterImage";
+import { addRecentSurprise, getRecentSurpriseIds } from "@/lib/surprise-history";
 
 interface SurpriseMeProps {
   fullPage?: boolean;
@@ -35,24 +36,27 @@ export function SurpriseMe({ fullPage }: SurpriseMeProps) {
         .filter((h) => h.mediaType === mediaType)
         .map((h) => h.mediaId);
 
-      const filterGenres = genres.length ? genres : preferences.favoriteGenres;
+      const recentIds = getRecentSurpriseIds(mediaType);
+      const excludeIds = [
+        ...new Set([
+          ...watchedIds,
+          ...recentIds,
+          ...(suggestion ? [suggestion.id] : []),
+        ]),
+      ];
 
       const result = await getRandomSuggestion(
         mediaType,
         preferences.selectedProviders,
-        watchedIds,
-        {
-          genres: filterGenres,
-          favoriteGenres: preferences.favoriteGenres,
-          likedTitleIds: preferences.likedTitleIds,
-          mood: preferences.mood,
-        }
+        excludeIds,
+        { genres: genres.length ? genres : undefined }
       );
 
       if (!result) {
         setError("Nada encontrado com esses filtros. Tente outro gênero ou streaming.");
         setSuggestion(null);
       } else {
+        addRecentSurprise(mediaType, result.id);
         setSuggestion(result);
       }
     } catch {
@@ -77,7 +81,7 @@ export function SurpriseMe({ fullPage }: SurpriseMeProps) {
             Modo surpresa
           </h2>
           <p className="text-sm text-zinc-400">
-            Escolha o gênero e sorteamos algo dos seus streamings com base no seu perfil.
+            Sorteamos um título aleatório dos seus streamings. Não repete os últimos 30 sorteados.
           </p>
 
           <div className="flex gap-2">
@@ -102,12 +106,6 @@ export function SurpriseMe({ fullPage }: SurpriseMeProps) {
           </div>
 
           <GenreFilter selected={genres} onChange={setGenres} />
-
-          {preferences.quizCompleted && preferences.favoriteGenres.length > 0 && !genres.length && (
-            <p className="text-xs text-violet-400">
-              Usando seus gêneros favoritos: {preferences.favoriteGenres.join(", ")}
-            </p>
-          )}
 
           <button
             type="button"
