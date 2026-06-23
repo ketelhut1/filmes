@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StreamPick
 
-## Getting Started
+App para descobrir filmes e séries nos streamings. **Banco de dados na nuvem**, acessível de **qualquer rede com internet**.
 
-First, run the development server:
+## Como funciona
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+Celular  →  API (Vercel)  →  Banco (Supabase)
+                ↑
+         Sync diário (Watchmode)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Sem TMDB** — catálogo próprio no banco de dados
+- **Atualização automática** — cron diário busca novidades dos streamings
+- **Qualquer rede** — 4G, Wi-Fi, não precisa do PC
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuração (uma vez)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Supabase (banco gratuito)
 
-## Learn More
+1. Crie projeto em [supabase.com](https://supabase.com)
+2. SQL Editor → cole o conteúdo de `supabase/schema.sql` → Run
+3. Copie URL e chaves em Settings → API
 
-To learn more about Next.js, take a look at the following resources:
+### 2. Watchmode (atualização do catálogo)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Chave gratuita em [watchmode.com/api](https://www.watchmode.com/api/)
+2. Adicione no `.env.local`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Variáveis de ambiente
 
-## Deploy on Vercel
+```bash
+cp .env.example .env.local
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Preencha todas as chaves.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. Rodar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+### 5. Primeira sincronização do catálogo
+
+```bash
+curl -X POST http://localhost:3231/api/cron/sync -H "Authorization: Bearer SEU_CRON_SECRET"
+```
+
+### 6. Publicar na internet (acessar de qualquer rede)
+
+Para usar no **4G**, **outra Wi‑Fi** ou **longe de casa**, publique na Vercel (grátis):
+
+```bash
+# 1. Login (uma vez)
+npx vercel login
+
+# 2. Publicar
+npm run deploy
+```
+
+Ou manualmente em [vercel.com](https://vercel.com):
+1. Suba o projeto no GitHub
+2. Importe o repositório
+3. Em **Settings → Environment Variables**, adicione:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `WATCHMODE_API_KEY`
+   - `CRON_SECRET`
+4. Deploy → você recebe uma URL tipo `https://streampick.vercel.app`
+
+Essa URL funciona **em qualquer lugar com internet**. Compartilhe no celular ou escaneie o QR em **Instalar**.
+
+> **Importante:** o endereço `192.168.x.x:3231` só funciona na mesma rede Wi‑Fi do seu PC.
+
+## Acessar no celular
+
+- **Rede local** (mesma Wi‑Fi): `http://SEU-IP:3231`
+- **Qualquer rede** (4G, outra Wi‑Fi): use a URL da Vercel após o deploy
+
+Abra no navegador e adicione à tela inicial (PWA).
+
+## Streamings suportados
+
+Netflix, Prime Video, Max, Disney+, Apple TV+, Paramount+, Globoplay, Star+
+
+## Scripts
+
+| Comando | Descrição |
+|---------|-----------|
+| `npm run dev` | Desenvolvimento local |
+| `npm run build` | Build produção |
+| `npm start` | Servidor produção |
+| `npm run apk` | Gerar APK Android |

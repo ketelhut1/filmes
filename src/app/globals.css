@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --nav-height: 56px;
 }
 
 @theme inline {
@@ -12,15 +13,40 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overscroll-behavior-y: none;
+  touch-action: manipulation;
+}
+
+::selection {
+  background: rgb(139 92 246 / 0.4);
+}
+
+input[type="range"] {
+  height: 8px;
+  border-radius: 9999px;
+  touch-action: pan-x;
+}
+
+.page-container {
+  @apply mx-auto max-w-lg space-y-6 px-4 py-5;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+.scroll-x-chips {
+  @apply flex gap-2 overflow-x-auto pb-1;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.scroll-x-chips::-webkit-scrollbar {
+  display: none;
 }

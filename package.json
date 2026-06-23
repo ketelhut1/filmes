@@ -3,13 +3,28 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 0.0.0.0 -p 3231",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0 -p 3231",
+    "sync": "node scripts/run-sync.mjs",
+    "test:watchmode": "node scripts/test-watchmode.mjs",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "apk": "npm run build && npm run cap:sync && npm run cap:open",
+    "deploy": "node scripts/deploy-vercel.mjs",
     "lint": "eslint"
   },
   "dependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/app": "^8.1.0",
+    "@capacitor/cli": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "@capacitor/network": "^8.0.1",
+    "@supabase/supabase-js": "^2.108.2",
+    "idb": "^8.0.3",
+    "lucide-react": "^1.21.0",
     "next": "16.2.9",
+    "qrcode.react": "^4.2.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
@@ -20,6 +35,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
